@@ -22,7 +22,11 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm install --no-audit --no-fund
       - name: Check frontend syntax
-        run: node --check desktop/app.js
+        run: |
+          node --check desktop/app.js
+          node --check desktop/portfolio.js
+      - name: Run Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
       - name: Build Windows installer
         run: npm run desktop:build
       - name: Upload unsigned test installer

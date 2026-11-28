@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const invoke=window.__TAURI__?.core?.invoke;
 const native=typeof invoke==='function';
 let projects=[], hasCredential=false, busy=false;
-const demo=[{name:'Example App',source:'Local',status:'Planning',repository_url:null},{name:'Studio Portal',source:'Local',status:'Planning',repository_url:null}];
+const demo=[{id:1,name:'Example App',source:'Local',status:'Planning',repository_url:null},{id:2,name:'Studio Portal',source:'Local',status:'Planning',repository_url:null}];
 const sources=[['GitHub','GH'],['Lovable','LV'],['Domains','DN'],['Email','@'],['Cloud','CL'],['AI services','AI']];
 function el(tag,cls,text){const x=document.createElement(tag);x.className=cls;x.textContent=text;return x;}
 function message(text,error=false){$('message').textContent=text;$('message').hidden=false;$('message').classList.toggle('error',error);}
@@ -14,21 +14,23 @@ function render(){
   $('credentialTag').textContent=hasCredential?'Credential saved':'Not saved';
   const list=$('projectList');list.replaceChildren();
   const q=$('search').value.trim().toLowerCase();
-  for(const p of projects.filter(p=>p.name.toLowerCase().includes(q))){
+  for(const p of projects.filter(p=>(p.name+' '+(p.business||'')+' '+(p.domain||'')).toLowerCase().includes(q)&&(!window.groupSelection||(p.business||'Ungrouped')===window.groupSelection))){
     const row=el('div','project-row',''),info=el('div','project-info',''),txt=el('div','project-text','');
-    txt.append(el('strong','',p.name),el('small','',p.repository_url||'Local project'));
+    txt.append(el('strong','',p.name),el('small','',[p.business,p.domain,p.repository_url].filter(Boolean).join(' · ')||'Local project'));
     info.append(el('div','avatar',p.name.slice(0,2).toUpperCase()),txt);
-    row.append(info,el('span','source',p.source),el('span','state',p.status));list.append(row);
+    const detail=el('button','link detail-link','Details →');detail.type='button';detail.onclick=()=>window.openProject?.(p.id);row.append(info,el('span','source',p.source),el('span','state',p.status),detail);list.append(row);
   }
   if(!list.children.length){const empty=el('div','empty','');empty.append(el('b','','No projects to display'),el('span','','Add a local project or import repositories from GitHub.'));list.append(empty);}
   const connections=$('connections');connections.replaceChildren();
-  for(const [name,icon] of sources){const row=el('div','connection','');row.append(el('span','icon',icon),el('strong','',name),el('small','',name==='GitHub'?(hasCredential?'Credential saved':'Setup required'):'Planned'));connections.append(row);}
+  for(const [name,icon] of sources){const row=el('div','connection','');row.append(el('span','icon',icon),el('strong','',name),el('small','',name==='GitHub'?(hasCredential?'Credential saved':'Setup required'):(['Lovable','Domains'].includes(name)?'Manual mapping':'Planned')));connections.append(row);}
   for(const id of ['sync','syncTop'])$(id).disabled=!native||!hasCredential||busy;
   $('disconnect').disabled=!native||!hasCredential||busy;
   $('saveToken').disabled=!native||busy;$('token').disabled=!native||busy;
   $('add').disabled=busy;
+  window.renderGroups?.();
 }
 function page(name){
+  $('detailPanel').hidden=true;
   document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===name));
   $('crumb').textContent=name;$('title').textContent={Dashboard:'Command centre',Projects:'Project portfolio',Integrations:'Service connections',Settings:'Settings'}[name];
   $('subtitle').textContent={Dashboard:'Projects, connections and operations in one place.',Projects:'Manage local projects and repository imports.',Integrations:'Configure read-only access to your services.',Settings:'Manage local storage and privacy.'}[name];
@@ -43,5 +45,5 @@ $('manage').onclick=()=>page('Integrations');$('search').oninput=render;$('sync'
 $('credentialForm').onsubmit=e=>{e.preventDefault();if(!native)return;const token=$('token').value;$('token').value='';run(async()=>{await invoke('github_save_credential',{token});await refresh();message('Credential saved locally. Select Import repositories to verify access.');});};
 $('disconnect').onclick=()=>{if(native&&confirm('Remove the saved GitHub credential? Cached records will remain.'))run(async()=>{await invoke('github_disconnect');await refresh();message('Credential removed.');});};
 $('add').onclick=()=>{$('projectName').value='';$('dialog').showModal();};$('cancel').onclick=()=>$('dialog').close();
-$('projectForm').onsubmit=e=>{e.preventDefault();const name=$('projectName').value.trim();if(!name||name.length>80)return;$('dialog').close();run(async()=>{if(native){await invoke('add_project',{name});await refresh();}else{projects.push({name,source:'Local',status:'Planning',repository_url:null});} $('search').value='';message(native?'Project saved locally.':'Project added to this temporary preview.');});};
+$('projectForm').onsubmit=e=>{e.preventDefault();const name=$('projectName').value.trim();if(!name||name.length>80)return;$('dialog').close();run(async()=>{if(native){await invoke('add_project',{name});await refresh();}else{projects.push({id:Date.now(),name,source:'Local',status:'Planning',repository_url:null});} $('search').value='';message(native?'Project saved locally.':'Project added to this temporary preview.');});};
 if(native){$('mode').textContent='Windows desktop';$('modeDetail').textContent='Local SQLite storage';$('storage').textContent='LOCAL MODE';$('previewNotice').hidden=true;run(refresh);}else{projects=demo.map(p=>({...p}));render();}

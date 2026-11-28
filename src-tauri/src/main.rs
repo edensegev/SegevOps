@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use rusqlite::{params, Connection};
+mod portfolio;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
 use std::time::Duration;
@@ -13,6 +14,10 @@ struct Project {
     status: String,
     repository_url: Option<String>,
     updated_at: Option<String>,
+    business: Option<String>,
+    domain: Option<String>,
+    lovable_url: Option<String>,
+    local_folder: Option<String>,
 }
 #[derive(Deserialize)]
 struct GithubRepo {
@@ -39,13 +44,14 @@ fn db(app: &AppHandle) -> Result<Connection, String> {
         repository_url TEXT,
         updated_at TEXT
     );").map_err(|_| "Cannot initialize local database".to_string())?;
+    portfolio::init(&conn)?;
     Ok(conn)
 }
 #[tauri::command]
 fn list_projects(app: AppHandle) -> Result<Vec<Project>, String> {
     let conn = db(&app)?;
-    let mut stmt = conn.prepare("SELECT id,name,source,status,repository_url,updated_at FROM projects ORDER BY name COLLATE NOCASE").map_err(|_| "Cannot read projects".to_string())?;
-    let rows = stmt.query_map([], |r| Ok(Project { id:r.get(0)?, name:r.get(1)?, source:r.get(2)?, status:r.get(3)?, repository_url:r.get(4)?, updated_at:r.get(5)? })).map_err(|_| "Cannot read project records".to_string())?;
+    let mut stmt = conn.prepare("SELECT p.id,p.name,p.source,p.status,p.repository_url,p.updated_at,m.business,m.domain,m.lovable_url,m.local_folder FROM projects p LEFT JOIN project_metadata m ON p.id=m.project_id ORDER BY p.name COLLATE NOCASE").map_err(|_| "Cannot read projects".to_string())?;
+    let rows = stmt.query_map([], |r| Ok(Project { id:r.get(0)?, name:r.get(1)?, source:r.get(2)?, status:r.get(3)?, repository_url:r.get(4)?, updated_at:r.get(5)?, business:r.get(6)?, domain:r.get(7)?, lovable_url:r.get(8)?, local_folder:r.get(9)? })).map_err(|_| "Cannot read project records".to_string())?;
     rows.collect::<Result<Vec<_>,_>>().map_err(|_| "Cannot decode project records".to_string())
 }
 #[tauri::command]
@@ -125,7 +131,7 @@ async fn github_sync(app: AppHandle) -> Result<SyncResult, String> {
 }
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![list_projects,add_project,github_has_credential,github_save_credential,github_disconnect,github_sync])
+        .invoke_handler(tauri::generate_handler![list_projects,add_project,github_has_credential,github_save_credential,github_disconnect,github_sync,portfolio::save_metadata,portfolio::github_detail])
         .run(tauri::generate_context!())
         .expect("SegevOps failed to start");
 }
