@@ -27,3 +27,37 @@ fn launch(folder:&str,tool:&str)->Result<(),String>{
 }
 #[cfg(not(windows))]
 fn launch(_folder:&str,_tool:&str)->Result<(),String>{Err("Project launchers are Windows-only".into())}
+
+#[tauri::command]
+pub fn open_project_link(app:AppHandle,id:i64,kind:String)->Result<(),String>{
+    let conn=db(&app)?;
+    let (repo,domain,lovable):(Option<String>,Option<String>,Option<String>)=conn.query_row("SELECT p.repository_url,m.domain,m.lovable_url FROM projects p LEFT JOIN project_metadata m ON p.id=m.project_id WHERE p.id=?1",[id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).map_err(|_|"Project not found".to_string())?;
+    let raw=match kind.as_str(){"github"=>repo.unwrap_or_default(),"lovable"=>lovable.unwrap_or_default(),"website"=>format!("https://{}/",domain.unwrap_or_default()),_=>return Err("Unsupported link type".into())};
+    let url=validated_link(&kind,&raw)?;
+    open::that(url.as_str()).map_err(|_|"Cannot open system browser".to_string())
+}
+fn validated_link(kind:&str,raw:&str)->Result<reqwest::Url,String>{
+    let url=reqwest::Url::parse(raw).map_err(|_|"Save a valid project link first".to_string())?;
+    let host=url.host_str().ok_or("Missing link host")?;
+    if url.scheme()!="https"||!url.username().is_empty()||url.password().is_some()||url.port().is_some(){return Err("Only ordinary HTTPS links are allowed".into());}
+    let permitted=match kind{
+       "github"=>host=="github.com",
+       "lovable"=>host=="lovable.dev"||host=="www.lovable.dev",
+       "website"=>(host.contains('.')&&host.parse::<std::net::IpAddr>().is_err()&&!host.ends_with(".local")&&!host.ends_with(".localhost")&&!host.ends_with(".internal")),
+       _=>false
+    };
+    if !permitted{return Err("Link host does not match the selected service".into());}
+    Ok(url)
+}
+#[cfg(test)]
+mod link_tests{
+    use super::*;
+    #[test]fn restrict_links(){
+        assert!(validated_link("github","https://github.com/example/repo").is_ok());
+        assert!(validated_link("lovable","https://lovable.dev/projects/example").is_ok());
+        assert!(validated_link("website","https://example.com/").is_ok());
+        assert!(validated_link("github","https://github.com.evil.example/").is_err());
+        assert!(validated_link("lovable","file:///C:/test").is_err());
+        assert!(validated_link("website","https://127.0.0.1/").is_err());
+    }
+}

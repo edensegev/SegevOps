@@ -2,7 +2,7 @@
 
 Local-first Windows command centre. Public source code; private data stays on the device.
 
-## Build 005 — communications and attention centre (not yet Windows-tested)
+## Build 006 — operations overview and Lovable directory (runtime verification pending)
 
 The original browser demo is still available in `index.html`. The native frontend is in `desktop/`, and the Tauri/Rust backend in `src-tauri/`.
 
@@ -35,7 +35,10 @@ Enable Gmail API and Google Calendar API in a Google Cloud project. Configure co
 Displays renewal dates due within 30 days (including overdue), failed/HTTP error checks and TLS expiry within 30 days. Refreshes on demand, not in the background.
 
 ### Windows build verification
-Open https://github.com/edensegev/SegevOps/actions and select the Windows desktop build workflow. A successful run should upload an unsigned NSIS test installer. The connector cannot list push-triggered runs, so verify in GitHub directly. Install only after reviewing the run and source.
+Open https://github.com/edensegev/SegevOps/actions and select the Windows desktop build workflow. A successful run should upload an unsigned NSIS test installer. Build 003 completed successfully and uploaded an unsigned installer. Verify the exact newer revision in GitHub Actions before installing. Install only after reviewing the run and source.
+
+### Operations overview and Lovable directory
+Dashboard summaries use local records only. The Lovable directory is manual, without workspace API access. Project links open in the default browser from the Windows app, with HTTPS and provider-host checks. Browser preview disables native links. Google session validity is checked locally; no background email requests are performed.
 
 ### Security and scope
 Never commit credentials, private project records, local database files or exports. The database is local, not encrypted by this application; protect the Windows account and disk. No remote telemetry or server is configured. The native shell uses static HTML/CSS/JS for now rather than the planned React/TypeScript migration. Browser preview mode never accepts credentials or makes network requests.
@@ -48,5 +51,7 @@ Never commit credentials, private project records, local database files or expor
 - [ ] Verify activity API, database migration and native UI
 - [x] Domain registry, manual renewal dates, on-demand HTTPS/TLS probe and Windows launcher source
 - [ ] Verify native domain probe, credential storage and launchers
-- [ ] Live Lovable, registrar and email connectors
+- [x] Google mail/calendar source and local alerts
+- [x] Operations overview, manual Lovable directory and project links
+- [ ] Live Lovable and registrar API access; verify Google sign-in
 - [ ] Background sync, Windows notifications and signed installer

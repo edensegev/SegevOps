@@ -15,6 +15,8 @@ function renderComms(){
  if(!$('alertsPanel').hidden)renderAlerts();
 }
 window.renderComms=renderComms;
+window.googleSessionStatus=()=>googleConnected?'Session connected':'Setup required';
+window.googleOverview=()=>({connected:googleConnected,mail:mailRows.length,unread:mailRows.filter(m=>m.unread).length,events:eventRows.length});
 window.loadCommsStatus=()=>{if(native)run(async()=>{googleConnected=await invoke('google_status');if(!googleConnected){mailRows=[];eventRows=[];}});else renderComms();};
 $('commSearch').oninput=renderComms;
 $('googleForm').onsubmit=e=>{e.preventDefault();if(!native||busy)return;const clientId=$('googleId').value.trim(),clientSecret=$('googleSecret').value;$('googleSecret').value='';if(!clientId||!clientSecret){message('Enter your desktop OAuth client ID and secret.',true);return;}
@@ -31,3 +33,6 @@ function renderAlerts(){
 window.loadAlerts=()=>{if(native)run(async()=>{alertRows=await invoke('list_domains');});else renderAlerts();};
 $('reloadAlerts').onclick=window.loadAlerts;
 render();
+
+// Refresh only local session validity; do not fetch mail or calendar in the background.
+if(native)setInterval(async()=>{if(busy||!googleConnected)return;try{if(!await invoke('google_status')){googleConnected=false;mailRows=[];eventRows=[];render();}}catch{/* Keep current status on IPC failure. */}},30000);

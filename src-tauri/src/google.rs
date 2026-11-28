@@ -13,8 +13,9 @@ pub struct GoogleState(Mutex<Option<Session>>);
 fn random()->String {let mut bytes=[0u8;32];OsRng.fill_bytes(&mut bytes);URL_SAFE_NO_PAD.encode(bytes)}
 fn client()->Result<reqwest::Client,String>{reqwest::Client::builder().redirect(reqwest::redirect::Policy::none()).timeout(Duration::from_secs(15)).build().map_err(|_|"Cannot initialize Google client".into())}
 fn token(state:&GoogleState)->Result<String,String>{
- let guard=state.0.lock().map_err(|_|"Google session unavailable")?;
- Ok(guard.as_ref().filter(|s|s.expires>Instant::now()).ok_or("Google session expired or disconnected. Sign in again.")?.token.clone())
+ let mut guard=state.0.lock().map_err(|_|"Google session unavailable")?;
+ if guard.as_ref().is_some_and(|s|s.expires<=Instant::now()){*guard=None;}
+ Ok(guard.as_ref().ok_or("Google session expired or disconnected. Sign in again.")?.token.clone())
 }
 #[tauri::command]
 pub fn google_status(state:State<'_,GoogleState>)->bool {token(&state).is_ok()}

@@ -22,7 +22,7 @@ function render(){
   }
   if(!list.children.length){const empty=el('div','empty','');empty.append(el('b','','No projects to display'),el('span','','Add a local project or import repositories from GitHub.'));list.append(empty);}
   const connections=$('connections');connections.replaceChildren();
-  for(const [name,icon] of sources){const row=el('div','connection','');row.append(el('span','icon',icon),el('strong','',name),el('small','',name==='GitHub'?(hasCredential?'Credential saved':'Setup required'):(name==='Domains'?'On-demand checks':name==='Lovable'?'Manual mapping':'Planned')));connections.append(row);}
+  for(const [name,icon] of sources){const row=el('div','connection','');row.append(el('span','icon',icon),el('strong','',name),el('small','',name==='GitHub'?(hasCredential?'Credential saved':'Setup required'):(name==='Domains'?'On-demand checks':name==='Lovable'?'Manual mapping':name==='Email'?(window.googleSessionStatus?.()||'Setup required'):'Planned')));connections.append(row);}
   for(const id of ['sync','syncTop'])$(id).disabled=!native||!hasCredential||busy;
   $('disconnect').disabled=!native||!hasCredential||busy;
   $('saveToken').disabled=!native||busy;$('token').disabled=!native||busy;
@@ -30,18 +30,22 @@ function render(){
   window.renderGroups?.();
   window.renderOperations?.();
   window.renderComms?.();
+  window.renderOverview?.();
 }
 function page(name){
   $('detailPanel').hidden=true;
   $('domainsPanel').hidden=name!=='Domains';
+  $('lovablePanel').hidden=name!=='Lovable';
   $('communicationsPanel').hidden=name!=='Communications';$('alertsPanel').hidden=name!=='Alerts';
   document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===name));
-  $('crumb').textContent=name;$('title').textContent={Dashboard:'Command centre',Projects:'Project portfolio',Integrations:'Service connections',Settings:'Settings',Domains:'Domain management',Communications:'Communications',Alerts:'Attention centre'}[name];
-  $('subtitle').textContent={Dashboard:'Projects, connections and operations in one place.',Projects:'Manage local projects and repository imports.',Integrations:'Configure read-only access to your services.',Settings:'Manage local storage and privacy.',Domains:'Monitor websites and track renewal dates.',Communications:'Read-only email and calendar overview.',Alerts:'Review local operational warnings.'}[name];
+  $('crumb').textContent=name;$('title').textContent={Dashboard:'Command centre',Projects:'Project portfolio',Integrations:'Service connections',Settings:'Settings',Domains:'Domain management',Communications:'Communications',Alerts:'Attention centre',Lovable:'Lovable projects'}[name];
+  $('subtitle').textContent={Dashboard:'Projects, connections and operations in one place.',Projects:'Manage local projects and repository imports.',Integrations:'Configure read-only access to your services.',Settings:'Manage local storage and privacy.',Domains:'Monitor websites and track renewal dates.',Communications:'Read-only email and calendar overview.',Alerts:'Review local operational warnings.',Lovable:'Manage mapped project URLs and websites.'}[name];
   $('overview').hidden=name!=='Dashboard';$('workspace').hidden=!['Dashboard','Projects'].includes(name);$('right').hidden=name!=='Dashboard';$('workspace').classList.toggle('single',name==='Projects');
   $('integrationPanel').hidden=name!=='Integrations';$('settings').hidden=name!=='Settings';$('add').hidden=!['Dashboard','Projects'].includes(name);$('syncTop').hidden=!['Dashboard','Projects'].includes(name);$('message').hidden=true;
   if(name==='Domains')window.loadDomains?.();
   if(name==='Communications')window.loadCommsStatus?.();if(name==='Alerts')window.loadAlerts?.();
+  if(name==='Dashboard')window.loadOverview?.();
+  if(name==='Lovable')window.renderOverview?.();
 }
 async function refresh(){if(native){projects=await invoke('list_projects');hasCredential=await invoke('github_has_credential');}render();}
 async function run(action){if(busy)return;busy=true;render();try{await action();}catch(e){message(typeof e==='string'?e:'Operation failed. Check the application logs.',true);}finally{busy=false;render();}}
