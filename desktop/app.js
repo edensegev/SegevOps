@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const invoke=window.__TAURI__?.core?.invoke;
 const native=typeof invoke==='function';
 let projects=[], hasCredential=false, busy=false;
-const demo=[{id:1,name:'Example App',source:'Local',status:'Planning',repository_url:null},{id:2,name:'Studio Portal',source:'Local',status:'Planning',repository_url:null}];
+const demo=[{id:1,name:'Example App',domain:'example.com',business:'Example business',source:'Local',status:'Planning',repository_url:null},{id:2,name:'Studio Portal',domain:'example.org',business:'Studio',source:'Local',status:'Planning',repository_url:null}];
 const sources=[['GitHub','GH'],['Lovable','LV'],['Domains','DN'],['Email','@'],['Cloud','CL'],['AI services','AI']];
 function el(tag,cls,text){const x=document.createElement(tag);x.className=cls;x.textContent=text;return x;}
 function message(text,error=false){$('message').textContent=text;$('message').hidden=false;$('message').classList.toggle('error',error);}
@@ -22,20 +22,23 @@ function render(){
   }
   if(!list.children.length){const empty=el('div','empty','');empty.append(el('b','','No projects to display'),el('span','','Add a local project or import repositories from GitHub.'));list.append(empty);}
   const connections=$('connections');connections.replaceChildren();
-  for(const [name,icon] of sources){const row=el('div','connection','');row.append(el('span','icon',icon),el('strong','',name),el('small','',name==='GitHub'?(hasCredential?'Credential saved':'Setup required'):(['Lovable','Domains'].includes(name)?'Manual mapping':'Planned')));connections.append(row);}
+  for(const [name,icon] of sources){const row=el('div','connection','');row.append(el('span','icon',icon),el('strong','',name),el('small','',name==='GitHub'?(hasCredential?'Credential saved':'Setup required'):(name==='Domains'?'On-demand checks':name==='Lovable'?'Manual mapping':'Planned')));connections.append(row);}
   for(const id of ['sync','syncTop'])$(id).disabled=!native||!hasCredential||busy;
   $('disconnect').disabled=!native||!hasCredential||busy;
   $('saveToken').disabled=!native||busy;$('token').disabled=!native||busy;
   $('add').disabled=busy;
   window.renderGroups?.();
+  window.renderOperations?.();
 }
 function page(name){
   $('detailPanel').hidden=true;
+  $('domainsPanel').hidden=name!=='Domains';
   document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===name));
-  $('crumb').textContent=name;$('title').textContent={Dashboard:'Command centre',Projects:'Project portfolio',Integrations:'Service connections',Settings:'Settings'}[name];
-  $('subtitle').textContent={Dashboard:'Projects, connections and operations in one place.',Projects:'Manage local projects and repository imports.',Integrations:'Configure read-only access to your services.',Settings:'Manage local storage and privacy.'}[name];
+  $('crumb').textContent=name;$('title').textContent={Dashboard:'Command centre',Projects:'Project portfolio',Integrations:'Service connections',Settings:'Settings',Domains:'Domain management'}[name];
+  $('subtitle').textContent={Dashboard:'Projects, connections and operations in one place.',Projects:'Manage local projects and repository imports.',Integrations:'Configure read-only access to your services.',Settings:'Manage local storage and privacy.',Domains:'Monitor websites and track renewal dates.'}[name];
   $('overview').hidden=name!=='Dashboard';$('workspace').hidden=!['Dashboard','Projects'].includes(name);$('right').hidden=name!=='Dashboard';$('workspace').classList.toggle('single',name==='Projects');
   $('integrationPanel').hidden=name!=='Integrations';$('settings').hidden=name!=='Settings';$('add').hidden=!['Dashboard','Projects'].includes(name);$('syncTop').hidden=!['Dashboard','Projects'].includes(name);$('message').hidden=true;
+  if(name==='Domains')window.loadDomains?.();
 }
 async function refresh(){if(native){projects=await invoke('list_projects');hasCredential=await invoke('github_has_credential');}render();}
 async function run(action){if(busy)return;busy=true;render();try{await action();}catch(e){message(typeof e==='string'?e:'Operation failed. Check the application logs.',true);}finally{busy=false;render();}}

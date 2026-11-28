@@ -16,6 +16,7 @@ window.openProject=id=>{
   $('detailName').textContent=p.name;$('detailSource').textContent=p.repository_url||'Local project';
   $('business').value=p.business||'';$('domain').value=p.domain||'';$('lovableUrl').value=p.lovable_url||'';$('localFolder').value=p.local_folder||'';
   $('activity').replaceChildren();$('loadActivity').disabled=!native||!hasCredential||p.source!=='GitHub'||busy;
+  window.renderOperations?.();
   $('detailNotice').textContent=native?'Mappings stay in SQLite. Live activity uses read-only GitHub requests.':'Preview mode: mappings are temporary; live GitHub activity is disabled.';
 };
 $('backProject').onclick=()=>{selectedProject=null;page('Projects');render();};
