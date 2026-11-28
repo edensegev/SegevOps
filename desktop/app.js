@@ -29,16 +29,19 @@ function render(){
   $('add').disabled=busy;
   window.renderGroups?.();
   window.renderOperations?.();
+  window.renderComms?.();
 }
 function page(name){
   $('detailPanel').hidden=true;
   $('domainsPanel').hidden=name!=='Domains';
+  $('communicationsPanel').hidden=name!=='Communications';$('alertsPanel').hidden=name!=='Alerts';
   document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===name));
-  $('crumb').textContent=name;$('title').textContent={Dashboard:'Command centre',Projects:'Project portfolio',Integrations:'Service connections',Settings:'Settings',Domains:'Domain management'}[name];
-  $('subtitle').textContent={Dashboard:'Projects, connections and operations in one place.',Projects:'Manage local projects and repository imports.',Integrations:'Configure read-only access to your services.',Settings:'Manage local storage and privacy.',Domains:'Monitor websites and track renewal dates.'}[name];
+  $('crumb').textContent=name;$('title').textContent={Dashboard:'Command centre',Projects:'Project portfolio',Integrations:'Service connections',Settings:'Settings',Domains:'Domain management',Communications:'Communications',Alerts:'Attention centre'}[name];
+  $('subtitle').textContent={Dashboard:'Projects, connections and operations in one place.',Projects:'Manage local projects and repository imports.',Integrations:'Configure read-only access to your services.',Settings:'Manage local storage and privacy.',Domains:'Monitor websites and track renewal dates.',Communications:'Read-only email and calendar overview.',Alerts:'Review local operational warnings.'}[name];
   $('overview').hidden=name!=='Dashboard';$('workspace').hidden=!['Dashboard','Projects'].includes(name);$('right').hidden=name!=='Dashboard';$('workspace').classList.toggle('single',name==='Projects');
   $('integrationPanel').hidden=name!=='Integrations';$('settings').hidden=name!=='Settings';$('add').hidden=!['Dashboard','Projects'].includes(name);$('syncTop').hidden=!['Dashboard','Projects'].includes(name);$('message').hidden=true;
   if(name==='Domains')window.loadDomains?.();
+  if(name==='Communications')window.loadCommsStatus?.();if(name==='Alerts')window.loadAlerts?.();
 }
 async function refresh(){if(native){projects=await invoke('list_projects');hasCredential=await invoke('github_has_credential');}render();}
 async function run(action){if(busy)return;busy=true;render();try{await action();}catch(e){message(typeof e==='string'?e:'Operation failed. Check the application logs.',true);}finally{busy=false;render();}}

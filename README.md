@@ -2,7 +2,7 @@
 
 Local-first Windows command centre. Public source code; private data stays on the device.
 
-## Build 004 — domain registry and launchers (not yet Windows-tested)
+## Build 005 — communications and attention centre (not yet Windows-tested)
 
 The original browser demo is still available in `index.html`. The native frontend is in `desktop/`, and the Tauri/Rust backend in `src-tauri/`.
 
@@ -27,6 +27,12 @@ Select Details on any project to assign a business group, domain, Lovable projec
 
 ### Domain management
 Map a domain to a project, then open Domains. Renewal dates are manually entered; no registrar integration exists. Check HTTPS makes a user-triggered HEAD request to the mapped public host (no redirects or proxy), records HTTP status and elapsed time, and attempts to extract the validated peer certificate expiry when exposed by the TLS backend. Failed checks do not distinguish every possible TLS/network cause. Results and dates are stored locally. No scheduled polling, DNS record inventory, notification delivery or uptime percentage is implemented.
+
+### Google communications (experimental)
+Enable Gmail API and Google Calendar API in a Google Cloud project. Configure consent, create a Desktop OAuth client, and add yourself as a test user if required. Enter the client ID and secret only in the local application. The system browser handles Google authorization with PKCE and a loopback callback. Only Gmail metadata and Calendar events read-only scopes are requested. Credentials and results are in memory, with no refresh token. Sign in again after expiry or restart. Refresh loads up to 20 inbox headers and 20 primary calendar events. No mail bodies, sending, calendar writes, multi-account support or background polling. Google verification and Workspace restrictions may apply. See https://developers.google.com/identity/protocols/oauth2/native-app.
+
+### Attention centre
+Displays renewal dates due within 30 days (including overdue), failed/HTTP error checks and TLS expiry within 30 days. Refreshes on demand, not in the background.
 
 ### Windows build verification
 Open https://github.com/edensegev/SegevOps/actions and select the Windows desktop build workflow. A successful run should upload an unsigned NSIS test installer. The connector cannot list push-triggered runs, so verify in GitHub directly. Install only after reviewing the run and source.

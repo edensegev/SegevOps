@@ -4,6 +4,7 @@ use rusqlite::{params, Connection};
 mod portfolio;
 mod domains;
 mod launcher;
+mod google;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
 use std::time::Duration;
@@ -134,7 +135,8 @@ async fn github_sync(app: AppHandle) -> Result<SyncResult, String> {
 }
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![list_projects,add_project,github_has_credential,github_save_credential,github_disconnect,github_sync,portfolio::save_metadata,portfolio::github_detail,domains::list_domains,domains::save_renewal,domains::check_domain,launcher::launch_project])
+        .manage(google::GoogleState::default())
+        .invoke_handler(tauri::generate_handler![list_projects,add_project,github_has_credential,github_save_credential,github_disconnect,github_sync,portfolio::save_metadata,portfolio::github_detail,domains::list_domains,domains::save_renewal,domains::check_domain,launcher::launch_project,google::google_status,google::google_connect,google::google_disconnect,google::google_mail,google::google_calendar])
         .run(tauri::generate_context!())
         .expect("SegevOps failed to start");
 }
