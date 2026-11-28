@@ -1,0 +1,61 @@
+name: Publish Windows preview release
+on:
+  workflow_run:
+    workflows: ["Windows desktop build"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Windows desktop build run ID
+        required: true
+        default: '46110256529'
+        type: string
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-windows.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: windows-preview-release
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id || '46110256529' }}
+    steps:
+      - name: Verify build provenance and download installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$REPO/actions/runs/$RUN_ID" > run.json
+          jq -e --arg repo "$REPO" '.conclusion == "success" and .status == "completed" and .head_branch == "main" and .head_repository.full_name == $repo and .path == ".github/workflows/windows-build.yml" and (.event == "push" or .event == "workflow_dispatch")' run.json >/dev/null
+          SHA=$(jq -r '.head_sha' run.json)
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ ]]
+          TAG="v0.1.0-preview-${SHA:0:7}"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
+          mkdir -p downloaded release
+          gh run download "$RUN_ID" --repo "$REPO" --name SegevOps-Windows-test --dir downloaded
+          mapfile -d '' files < <(find downloaded -type f -name '*x64-setup.exe' -print0)
+          [[ "${#files[@]}" == 1 ]]
+          install -m 0644 "${files[0]}" release/SegevOps-Windows-x64-setup.exe
+          [[ "$(head -c 2 release/SegevOps-Windows-x64-setup.exe)" == MZ ]]
+          (cd release && sha256sum SegevOps-Windows-x64-setup.exe > SHA256SUMS.txt)
+      - name: Publish unsigned prerelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Release already exists; leaving existing assets unchanged."
+            exit 0
+          fi
+          printf 'Unsigned Windows x64 development installer.\n\nSource commit: %s\nBuild run: https://github.com/%s/actions/runs/%s\n\nCompilation and CI tests passed. Local installation and live account integrations require testing. Download the .exe directly; no ZIP extraction is needed.\n' "$SOURCE_SHA" "$REPO" "$RUN_ID" > release-notes.txt
+          gh release create "$TAG" --repo "$REPO" --target "$SOURCE_SHA" --title "SegevOps Windows preview $SOURCE_SHA" --notes-file release-notes.txt --prerelease --latest=false release/SegevOps-Windows-x64-setup.exe release/SHA256SUMS.txt
