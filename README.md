@@ -1,27 +1,33 @@
 # SegevOps
 
-Local-first personal project and operations dashboard for Windows.
+Local-first Windows command centre. Public source code; private data stays on the device.
 
-## v0.1 milestone: UI preview
+## Build 002 — native foundation (not yet Windows-tested)
 
-Open `index.html` in a modern desktop browser. No installation, server, external libraries, or accounts are needed for this preview. All initial records are fictional demonstration data. The project registry is stored in browser localStorage on the current device; it is not intended for sensitive information.
+The original browser demo is still available in `index.html`. The native frontend is in `desktop/`, and the Tauri/Rust backend in `src-tauri/`.
 
-## Planned desktop architecture
+### Windows development
+Install Node.js 22 LTS (or a supported current LTS), Rust stable with the MSVC toolchain, Visual Studio Build Tools with Desktop development with C++, and WebView2. See https://v2.tauri.app/start/prerequisites/.
 
-- React and TypeScript frontend, Tauri desktop shell
-- SQLite local database; OS credential storage for secrets
-- Read-only GitHub, Lovable (subject to API access), domain and email connectors
-- Local scheduled sync, explicit opt-in actions, and Windows packaging
+```powershell
+git clone https://github.com/edensegev/SegevOps.git
+cd SegevOps
+npm install
+npm run desktop:dev
+npm run desktop:build
+```
 
-## Security
+The build is configured to generate an NSIS installer. It is not signed or verified yet. Do not distribute as a production installer until build and runtime checks pass.
 
-Never commit tokens, credentials, personal records, database files or exports. Do not store credentials in localStorage. This preview makes no API requests and does not implement production authentication, encryption, or live integrations.
+### GitHub connection
+Create a fine-grained personal access token for only the repositories you want to monitor. Repository Metadata: read-only is sufficient for repository discovery. Grant no write permissions. Enter it only in the installed application's Integrations page, never in a chat or repository. The native backend stores it in Windows Credential Manager; it is never stored in SQLite or browser storage. The sync uses GET requests only and imports accessible repositories into the local portfolio. Disconnect removes the credential, not cached project records. GitHub pagination is capped at 1,000 records.
 
-## Milestones
+### Security and scope
+Never commit credentials, private project records, local database files or exports. The database is local, not encrypted by this application; protect the Windows account and disk. No remote telemetry or server is configured. The native shell uses static HTML/CSS/JS for now rather than the planned React/TypeScript migration. Browser preview mode never accepts credentials or makes network requests.
 
-- [ ] Dashboard design and interactive local preview
-- [ ] Native desktop shell and database
-- [ ] GitHub read-only integration
-- [ ] Domain and Lovable connectors
-- [ ] Email and calendar connectors
-- [ ] Secure credential storage, tests and Windows installer
+### Milestones
+- [x] Interactive browser dashboard
+- [x] Tauri/SQLite/GitHub connector source added
+- [ ] Verify Windows build, persistence, credential storage and actual GitHub sync
+- [ ] Domain, Lovable and email connectors
+- [ ] Background sync, Windows notifications and signed installer
