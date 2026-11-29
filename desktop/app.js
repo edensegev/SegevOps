@@ -31,21 +31,24 @@ function render(){
   window.renderOperations?.();
   window.renderComms?.();
   window.renderOverview?.();
+  window.renderBusiness?.();
 }
 function page(name){
   $('detailPanel').hidden=true;
   $('domainsPanel').hidden=name!=='Domains';
   $('lovablePanel').hidden=name!=='Lovable';
+  $('performancePanel').hidden=name!=='Performance';
   $('communicationsPanel').hidden=name!=='Communications';$('alertsPanel').hidden=name!=='Alerts';
   document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===name));
-  $('crumb').textContent=name;$('title').textContent={Dashboard:'Command centre',Projects:'Project portfolio',Integrations:'Service connections',Settings:'Settings',Domains:'Domain management',Communications:'Communications',Alerts:'Attention centre',Lovable:'Lovable projects'}[name];
-  $('subtitle').textContent={Dashboard:'Projects, connections and operations in one place.',Projects:'Manage local projects and repository imports.',Integrations:'Configure read-only access to your services.',Settings:'Manage local storage and privacy.',Domains:'Monitor websites and track renewal dates.',Communications:'Read-only email and calendar overview.',Alerts:'Review local operational warnings.',Lovable:'Manage mapped project URLs and websites.'}[name];
+  $('crumb').textContent=name;$('title').textContent={Dashboard:'Command centre',Projects:'Project portfolio',Integrations:'Service connections',Settings:'Settings',Domains:'Domain management',Communications:'Communications',Alerts:'Attention centre',Lovable:'Lovable projects',Performance:'Business performance'}[name];
+  $('subtitle').textContent={Dashboard:'Projects, connections and operations in one place.',Projects:'Manage local projects and repository imports.',Integrations:'Configure read-only access to your services.',Settings:'Manage local storage and privacy.',Domains:'Monitor websites and track renewal dates.',Communications:'Read-only email and calendar overview.',Alerts:'Review local operational warnings.',Lovable:'Manage mapped project URLs and websites.',Performance:'Users, revenue and website traffic by project.'}[name];
   $('overview').hidden=name!=='Dashboard';$('workspace').hidden=!['Dashboard','Projects'].includes(name);$('right').hidden=name!=='Dashboard';$('workspace').classList.toggle('single',name==='Projects');
   $('integrationPanel').hidden=name!=='Integrations';$('settings').hidden=name!=='Settings';$('add').hidden=!['Dashboard','Projects'].includes(name);$('syncTop').hidden=!['Dashboard','Projects'].includes(name);$('message').hidden=true;
   if(name==='Domains')window.loadDomains?.();
   if(name==='Communications')window.loadCommsStatus?.();if(name==='Alerts')window.loadAlerts?.();
   if(name==='Dashboard')window.loadOverview?.();
   if(name==='Lovable')window.renderOverview?.();
+  if(name==='Performance')window.loadBusiness?.();
 }
 async function refresh(){if(native){projects=await invoke('list_projects');hasCredential=await invoke('github_has_credential');}render();}
 async function run(action){if(busy)return;busy=true;render();try{await action();}catch(e){message(typeof e==='string'?e:'Operation failed. Check the application logs.',true);}finally{busy=false;render();}}

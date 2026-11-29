@@ -2,7 +2,7 @@
 
 Local-first Windows command centre. Public source code; private data stays on the device.
 
-## Build 006 — operations overview and Lovable directory (runtime verification pending)
+## Build 007 — business performance snapshots (runtime verification pending)
 
 The original browser demo is still available in `index.html`. The native frontend is in `desktop/`, and the Tauri/Rust backend in `src-tauri/`.
 
@@ -40,6 +40,13 @@ Open https://github.com/edensegev/SegevOps/actions and select the Windows deskto
 ### Operations overview and Lovable directory
 Dashboard summaries use local records only. The Lovable directory is manual, without workspace API access. Project links open in the default browser from the Windows app, with HTTPS and provider-host checks. Browser preview disables native links. Google session validity is checked locally; no background email requests are performed.
 
+### Business performance
+Import GitHub repositories first, then open Performance and paste a local JSON snapshot. The generic schema is:
+```json
+{"version":1,"mappings":[{"name":"Example","repository":"owner/example","business":"Example","lovable_url":null}],"metrics":[{"business":"Example","metric":"visitors","period_start":"2026-10-01","period_end":"2026-10-31","currency":null,"value":10,"source":"Example analytics export"}]}
+```
+A mapping with a null repository and valid Lovable editor URL creates or reuses a local Lovable record. Existing nonempty conflicting business or Lovable mappings are retained and reported. A mapping does not modify GitHub or Lovable. Metrics use inclusive reporting dates, business names as local grouping keys and one record per metric, period and currency. Supported metrics: users, paid_users, new_users, visitors, pageviews, revenue_minor, mrr_minor. Users and paid_users are period-end counts; revenue_minor is collected revenue net of refunds, before fees, in ISO currency minor units; mrr_minor is normalized monthly recurring revenue. No cross-currency aggregation. Unknown metrics remain unavailable. These are user-supplied snapshots, not automated provider connections. Do not commit private snapshot files.
+ 
 ### Security and scope
 Never commit credentials, private project records, local database files or exports. The database is local, not encrypted by this application; protect the Windows account and disk. No remote telemetry or server is configured. The native shell uses static HTML/CSS/JS for now rather than the planned React/TypeScript migration. Browser preview mode never accepts credentials or makes network requests.
 
@@ -54,4 +61,6 @@ Never commit credentials, private project records, local database files or expor
 - [x] Google mail/calendar source and local alerts
 - [x] Operations overview, manual Lovable directory and project links
 - [ ] Live Lovable and registrar API access; verify Google sign-in
+- [x] Business performance and local snapshot import source
+- [ ] Live aggregate data connectors and build management
 - [ ] Background sync, Windows notifications and signed installer
