@@ -28,10 +28,11 @@ function renderBusiness(){
   const row=el('div','activity-item lovable-row',''),left=el('div','','');left.append(el('strong','',p.name),el('small','',[p.repository_url,p.lovable_url,p.domain].filter(Boolean).join(' · ')||'Local project'));
   const detail=el('button','secondary','Details');detail.onclick=()=>window.openProject(p.id);row.append(left,detail);link.append(row);
  }
+ window.renderLive?.();
  $('applySnapshot').disabled=!native||busy;$('snapshotJson').disabled=!native||busy;$('refreshMetrics').disabled=busy;
 }
 window.renderBusiness=renderBusiness;
-window.loadBusiness=()=>{if(native)run(async()=>{businessMetrics=await invoke('list_business_metrics');});else renderBusiness();};
+window.loadBusiness=()=>{if(native)run(async()=>{businessMetrics=await invoke('list_business_metrics');renderBusiness();if(typeof readLive==='function')await readLive($('performanceGroup').value);});else renderBusiness();};
 $('performanceGroup').onchange=renderBusiness;$('performancePeriod').onchange=renderBusiness;$('refreshMetrics').onclick=window.loadBusiness;
 $('businessImport').onsubmit=e=>{e.preventDefault();if(!native||busy)return;const json=$('snapshotJson').value.trim();if(!json||json.length>1000000){message('Paste a valid snapshot under 1 MB.',true);return;}
  if(!confirm('Import these local mappings and replace metrics for matching business, period and currency? Existing conflicting project mappings are retained.'))return;

@@ -5,6 +5,7 @@ mod portfolio;
 mod domains;
 mod launcher;
 mod business;
+mod live;
 mod google;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
@@ -51,6 +52,7 @@ fn db(app: &AppHandle) -> Result<Connection, String> {
     portfolio::init(&conn)?;
     domains::init(&conn)?;
     business::init(&conn)?;
+    live::init(&conn)?;
     Ok(conn)
 }
 #[tauri::command]
@@ -138,7 +140,7 @@ async fn github_sync(app: AppHandle) -> Result<SyncResult, String> {
 fn main() {
     tauri::Builder::default()
         .manage(google::GoogleState::default())
-        .invoke_handler(tauri::generate_handler![list_projects,add_project,github_has_credential,github_save_credential,github_disconnect,github_sync,portfolio::save_metadata,portfolio::github_detail,domains::list_domains,domains::save_renewal,domains::check_domain,launcher::launch_project,launcher::open_project_link,google::google_status,google::google_connect,google::google_disconnect,google::google_mail,google::google_calendar,business::import_business_snapshot,business::list_business_metrics])
+        .invoke_handler(tauri::generate_handler![list_projects,add_project,github_has_credential,github_save_credential,github_disconnect,github_sync,portfolio::save_metadata,portfolio::github_detail,domains::list_domains,domains::save_renewal,domains::check_domain,launcher::launch_project,launcher::open_project_link,google::google_status,google::google_connect,google::google_disconnect,google::google_mail,google::google_calendar,business::import_business_snapshot,business::list_business_metrics,live::save_live_connection,live::remove_live_connection,live::list_live_connections,live::sync_live_connection])
         .run(tauri::generate_context!())
         .expect("SegevOps failed to start");
 }
