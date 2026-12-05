@@ -148,3 +148,21 @@ mod tests{
  #[test]fn credential_validation(){assert!(ref_ok("abcdefghijklmnopqrst"));assert!(!ref_ok("https://example.com"));assert!(secret_ok("supabase",&"a".repeat(64)));assert!(!secret_ok("stripe","sk_live_secret"));assert!(!secret_ok("stripe","rk_test_exampleexampleexample"));}
  #[test]fn aggregate_validation(){let now=Utc::now().to_rfc3339();assert!(counts_reading(Counts{version:1,as_of:now.clone(),registered_users:5,paid_users:Some(6)}).is_err());let r=counts_reading(Counts{version:1,as_of:now,registered_users:5,paid_users:None}).unwrap();assert_eq!(r.figures.len(),1);}
 }
+
+#[derive(Serialize)]
+pub struct PortfolioConnections{business:String,connections:Vec<ConnectionInfo>}
+#[tauri::command]
+pub fn list_portfolio_connections(app:AppHandle)->Result<Vec<PortfolioConnections>,String>{
+ let groups={
+  let c=db(&app)?;
+  let mut q=c.prepare("SELECT DISTINCT l.business FROM live_connections l WHERE EXISTS (SELECT 1 FROM projects p LEFT JOIN project_metadata m ON p.id=m.project_id WHERE coalesce(nullif(m.business,''),p.name)=l.business) ORDER BY l.business").map_err(|_|"Cannot load portfolio groups")?;
+  let rows=q.query_map([],|r|r.get::<_,String>(0)).map_err(|_|"Cannot read portfolio groups")?;
+  rows.collect::<Result<Vec<_>,_>>().map_err(|_|"Cannot decode portfolio groups")?
+ };
+ let mut result=Vec::new();
+ for business in groups{
+  let connections=list_live_connections(app.clone(),business.clone())?;
+  result.push(PortfolioConnections{business,connections});
+ }
+ Ok(result)
+}

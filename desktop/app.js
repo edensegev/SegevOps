@@ -32,6 +32,7 @@ function render(){
   window.renderComms?.();
   window.renderOverview?.();
   window.renderBusiness?.();
+  window.renderFleet?.();
 }
 function page(name){
   $('detailPanel').hidden=true;
@@ -42,15 +43,15 @@ function page(name){
   document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===name));
   $('crumb').textContent=name;$('title').textContent={Dashboard:'Command centre',Projects:'Project portfolio',Integrations:'Service connections',Settings:'Settings',Domains:'Domain management',Communications:'Communications',Alerts:'Attention centre',Lovable:'Lovable projects',Performance:'Business performance'}[name];
   $('subtitle').textContent={Dashboard:'Projects, connections and operations in one place.',Projects:'Manage local projects and repository imports.',Integrations:'Configure read-only access to your services.',Settings:'Manage local storage and privacy.',Domains:'Monitor websites and track renewal dates.',Communications:'Read-only email and calendar overview.',Alerts:'Review local operational warnings.',Lovable:'Manage mapped project URLs and websites.',Performance:'Users, revenue and website traffic by project.'}[name];
-  $('overview').hidden=name!=='Dashboard';$('workspace').hidden=!['Dashboard','Projects'].includes(name);$('right').hidden=name!=='Dashboard';$('workspace').classList.toggle('single',name==='Projects');
+  $('overview').hidden=name!=='Dashboard';$('fleetPanel').hidden=name!=='Dashboard';$('workspace').hidden=!['Dashboard','Projects'].includes(name);$('right').hidden=name!=='Dashboard';$('workspace').classList.toggle('single',name==='Projects');
   $('integrationPanel').hidden=name!=='Integrations';$('settings').hidden=name!=='Settings';$('add').hidden=!['Dashboard','Projects'].includes(name);$('syncTop').hidden=!['Dashboard','Projects'].includes(name);$('message').hidden=true;
   if(name==='Domains')window.loadDomains?.();
   if(name==='Communications')window.loadCommsStatus?.();if(name==='Alerts')window.loadAlerts?.();
-  if(name==='Dashboard')window.loadOverview?.();
+  if(name==='Dashboard'){window.loadFleet?.();}
   if(name==='Lovable')window.renderOverview?.();
   if(name==='Performance')window.loadBusiness?.();
 }
-async function refresh(){if(native){projects=await invoke('list_projects');hasCredential=await invoke('github_has_credential');}render();}
+async function refresh(){if(native){projects=await invoke('list_projects');hasCredential=await invoke('github_has_credential');}window.invalidateFleet?.();render();}
 async function run(action){if(busy)return;busy=true;render();try{await action();}catch(e){message(typeof e==='string'?e:'Operation failed. Check the application logs.',true);}finally{busy=false;render();}}
 async function sync(){await run(async()=>{const result=await invoke('github_sync');await refresh();message('Imported '+result.imported+' accessible repositories.'+(result.truncated?' Import reached the 1,000-record limit.':''));});}
 document.querySelectorAll('.nav').forEach(x=>x.addEventListener('click',()=>page(x.dataset.page)));
@@ -59,4 +60,4 @@ $('credentialForm').onsubmit=e=>{e.preventDefault();if(!native)return;const toke
 $('disconnect').onclick=()=>{if(native&&confirm('Remove the saved GitHub credential? Cached records will remain.'))run(async()=>{await invoke('github_disconnect');await refresh();message('Credential removed.');});};
 $('add').onclick=()=>{$('projectName').value='';$('dialog').showModal();};$('cancel').onclick=()=>$('dialog').close();
 $('projectForm').onsubmit=e=>{e.preventDefault();const name=$('projectName').value.trim();if(!name||name.length>80)return;$('dialog').close();run(async()=>{if(native){await invoke('add_project',{name});await refresh();}else{projects.push({id:Date.now(),name,source:'Local',status:'Planning',repository_url:null});} $('search').value='';message(native?'Project saved locally.':'Project added to this temporary preview.');});};
-if(native){$('mode').textContent='Windows desktop';$('modeDetail').textContent='Local SQLite storage';$('storage').textContent='LOCAL MODE';$('previewNotice').hidden=true;run(refresh);}else{projects=demo.map(p=>({...p}));render();}
+if(native){$('mode').textContent='Windows desktop';$('modeDetail').textContent='Local SQLite storage';$('storage').textContent='LOCAL MODE';$('previewNotice').hidden=true;run(async()=>{await refresh();if(typeof loadFleet==='function')await loadFleet();});}else{projects=demo.map(p=>({...p}));render();}

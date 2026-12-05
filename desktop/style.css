@@ -5,3 +5,28 @@
 .brief-row{padding:11px 0;border-top:1px solid #303344}.brief-row strong,.brief-row small{display:block}.brief-row small{color:#a6a8be;margin-top:5px;font-size:12px;line-height:1.45}.lovable-row{display:flex;justify-content:space-between;align-items:center;gap:15px}.lovable-row>div:first-child{min-width:0}.lovable-row .actions{flex-shrink:0}@media(max-width:1000px){.lovable-row{align-items:flex-start;flex-direction:column}}
 .performance-metrics{margin-top:20px;grid-template-columns:repeat(3,minmax(0,1fr))}.performance-value{font-size:24px!important;overflow-wrap:anywhere}select,textarea{font:inherit;color:inherit;background:#171925;border:1px solid #45445b;border-radius:8px;padding:11px;width:100%;margin-top:7px}textarea{resize:vertical;min-height:100px;font-family:Consolas,monospace}select:focus,textarea:focus{outline:2px solid #8b5cf6;outline-offset:2px}@media(max-width:1050px){.performance-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .live-panel{margin:18px 0}.live-panel .activity-item{margin:10px 0}.live-panel input[type=checkbox]{width:auto;display:inline-block;margin-right:8px}.live-panel [hidden]{display:none!important}
+/* Original SegevOps operations layout: compact business rows and clearly dated metrics. */
+body{background:radial-gradient(ellipse at 70% 0%,#13232c 0%,#10131e 38%,#0e1018 85%);color:#edf0f7}
+aside{background:#121521;position:sticky;top:0;height:100vh;overflow-y:auto;padding-top:20px}
+.content{max-width:1920px;padding:24px}
+header{height:52px}.heading{margin-bottom:18px}.heading h1{font-size:28px}
+#overview{gap:10px;margin-bottom:16px}#overview .metric{padding:13px;min-height:88px}#overview .metric b{font-size:24px}
+.fleet-panel{margin:0 0 22px}.fleet-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.fleet-toolbar p,.fleet-status-line{font-size:12px}.fleet-toolbar input{width:170px}
+.fleet-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fleet-summary{padding:12px 14px;background:#171d2a;border:1px solid #303a51;border-radius:8px;border-left:3px solid #8b7bea;min-width:0}
+.fleet-summary span,.fleet-summary small{display:block;color:#a5aec4;font-size:11px}.fleet-summary b{display:block;font-size:23px;margin:6px 0;overflow-wrap:anywhere}
+.fleet-status-line{margin:10px 0 15px;color:#aab4c8}
+.fleet-product{padding:14px 0 17px;border-top:1px solid #283345}
+.fleet-product-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.fleet-product-head h3{font-size:14px;margin:0 0 3px;letter-spacing:.25px}.fleet-sub{color:#a3acc0;font-size:11px}
+.fleet-links{display:flex;flex-wrap:wrap;gap:5px;margin-right:auto}.fleet-chip{font-size:10px;color:#b6bfda;background:#20283a;border:1px solid #333e56;border-radius:4px;padding:4px 6px}
+.fleet-status{font-size:11px;color:#aeb8cb}.fresh{color:#64dfad!important}.stale{color:#f6b580!important}.cached{color:#9baaca!important}
+.fleet-open{font-size:11px;padding:6px 9px}
+.fleet-metrics{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.fleet-metric{background:#171c28;border:1px solid #30394f;border-top:2px solid #8273df;border-radius:8px;padding:10px;min-height:106px;min-width:0}
+.fleet-label{display:block;font-size:10px;color:#aab3c7;text-transform:uppercase;letter-spacing:.35px}
+.fleet-number{display:block;font-size:23px;font-weight:650;letter-spacing:-.45px;margin:9px 0 4px;overflow-wrap:anywhere}
+.fleet-meta{display:block;font-size:10px;line-height:1.4;color:#a0abc2;overflow-wrap:anywhere}
+@media(max-width:1450px){.fleet-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1000px){.fleet-metrics,.fleet-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.content{padding:17px}.fleet-product-head{align-items:flex-start}}

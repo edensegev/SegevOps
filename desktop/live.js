@@ -34,7 +34,7 @@ function renderLive(){
   actions.append(sync,remove);box.append(actions);target.append(box);
  }
 }
-async function readLive(group){if(!native||!group)return;const rows=await invoke('list_live_connections',{business:group});if(group===selectedBusiness()){liveRows=rows;loadedBusiness=group;renderLive();}}
+async function readLive(group){if(!native||!group)return;const rows=await invoke('list_live_connections',{business:group});if(group===selectedBusiness()){liveRows=rows;loadedBusiness=group;renderLive();}window.invalidateFleet?.();}
 window.renderLive=renderLive;
 window.loadLive=()=>{const group=selectedBusiness();if(native&&group&&!busy)run(async()=>{await readLive(group);});};
 $('liveProvider').onchange=liveForm;

@@ -30,6 +30,7 @@ jobs:
           node --check desktop/overview.js
           node --check desktop/business.js
           node --check desktop/live.js
+          node --check desktop/fleet.js
       - name: Check Rust compilation
         run: cargo check --manifest-path src-tauri/Cargo.toml
       - name: Run Rust tests
